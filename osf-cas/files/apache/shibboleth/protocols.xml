@@ -1,30 +1,37 @@
 <Protocols xmlns="urn:mace:shibboleth:2.0:native:sp:protocols">
 
   <!-- SAML 2.0 -->
+  <!-- Security mitigation applied per https://shibboleth.atlassian.net/wiki/spaces/SP3/pages/5885067302/secadv_20261130 -->
   <Protocol id="SAML2">
     <Service id="SSO">
       <Initiator id="SAML2" />
       <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" path="/SAML2/POST" />
       <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST-SimpleSign" path="/SAML2/POST-SimpleSign" />
       <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Artifact" path="/SAML2/Artifact" />
-      <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:PAOS" path="/SAML2/ECP" />
+      <!-- 1/4 Disabled to mitigate Shibboleth vulnerability per secadv_20261130 -->
+      <!-- <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:PAOS" path="/SAML2/ECP" /> -->
     </Service>
     <Service id="Logout">
       <Initiator id="SAML2" />
-      <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:SOAP" path="/SLO/SOAP" />
+      <!-- 2/4 Disabled to mitigate Shibboleth vulnerability per secadv_20261130 -->
+      <!-- <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:SOAP" path="/SLO/SOAP" /> -->
       <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" path="/SLO/Redirect" />
       <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" path="/SLO/POST" />
       <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Artifact" path="/SLO/Artifact" />
     </Service>
     <Service id="NameIDMgmt">
-      <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:SOAP" path="/NIM/SOAP" />
+      <!-- 3/4 Disabled to mitigate Shibboleth vulnerability per secadv_20261130 -->
+      <!-- <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:SOAP" path="/NIM/SOAP" /> -->
       <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" path="/NIM/Redirect" />
       <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" path="/NIM/POST" />
       <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Artifact" path="/NIM/Artifact" />
     </Service>
+    <!-- 4/4 Disabled to mitigate Shibboleth vulnerability per secadv_20261130 -->
+    <!--
     <Service id="ArtifactResolution">
       <Binding id="urn:oasis:names:tc:SAML:2.0:bindings:SOAP" path="/Artifact/SOAP" />
     </Service>
+    -->
   </Protocol>
 
   <!-- SAML 1.1 and SAML 1.0 -->
