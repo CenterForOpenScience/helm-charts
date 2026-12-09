@@ -1551,7 +1551,7 @@ task:
     tag: "{{ .Values.image.tag }}"
     pullPolicy: "{{ .Values.image.pullPolicy }}"
 
-  containerName: "{{ .Values.task.component }}"
+  containerName: task
 
   concurrency: 2
   logLevel: INFO
@@ -1598,7 +1598,7 @@ task:
     - configMapRef:
         name: '{{ include "cos-common.fullname" (dict "root" . "name" "common" "values" .Values.common) | trim }}-env'
     - configMapRef:
-        name: '{{ include "cos-common.fullname" (dict "root" . "name" "task" "values" .Values.task) | trim }}-env'
+        name: '{{ include "cos-common.fullname" (dict "root" . "name" .Values.task.component "values" .Values.task) | trim }}-env'
     - secretRef:
         name: '{{ include "cos-common.fullname" (dict "root" . "name" "common" "values" .Values.common) | trim }}-env'
 
@@ -1689,7 +1689,7 @@ task:
   podAnnotations:
     checksum/common-config: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "common" "values" .Values.common "resource" "configmap") }}'
     checksum/common-config-env: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "common-env" "values" .Values.common "resource" "configmap") }}'
-    checksum/task-config-env: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "task-env" "values" .Values.task "resource" "configmap") }}'
+    checksum/task-config-env: '{{ include "cos-common.componentChecksum" (dict "root" . "name" (printf "%s-env" .Values.task.component) "values" .Values.task "resource" "configmap") }}'
     checksum/common-secret: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "common" "values" .Values.common "resource" "secret") }}'
     checksum/common-secret-env: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "common-env" "values" .Values.common "resource" "secret") }}'
 
