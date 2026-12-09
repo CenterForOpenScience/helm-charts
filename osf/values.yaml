@@ -1730,6 +1730,12 @@ task:
   tolerations: []
 
 
+# Optional: several task groups. Each entry is merged over `task:` above and
+# rendered as its own StatefulSet named <release>-osf-task-<key>.
+# When empty, the single `task:` StatefulSet is rendered as before.
+tasks: {}
+
+
 # =============== BEAT Component ===============
 beat:
   enabled: true
