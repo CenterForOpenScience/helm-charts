@@ -1384,7 +1384,7 @@ worker:
     tag: "{{ .Values.image.tag }}"
     pullPolicy: "{{ .Values.image.pullPolicy }}"
 
-  containerName: "{{ .Values.worker.component }}"
+  containerName: worker
 
   concurrency: 1
   logLevel: INFO
@@ -1415,7 +1415,7 @@ worker:
     - configMapRef:
         name: '{{ include "cos-common.fullname" (dict "root" . "name" "common" "values" .Values.common) | trim }}-env'
     - configMapRef:
-        name: '{{ include "cos-common.fullname" (dict "root" . "name" "worker" "values" .Values.worker) | trim }}-env'
+        name: '{{ include "cos-common.fullname" (dict "root" . "name" .Values.worker.component "values" .Values.worker) | trim }}-env'
     - secretRef:
         name: '{{ include "cos-common.fullname" (dict "root" . "name" "common" "values" .Values.common) | trim }}-env'
 
@@ -1496,7 +1496,7 @@ worker:
   podAnnotations:
     checksum/common-config: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "common" "values" .Values.common "resource" "configmap") }}'
     checksum/common-config-env: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "common-env" "values" .Values.common "resource" "configmap") }}'
-    checksum/worker-config-env: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "worker-env" "values" .Values.worker "resource" "configmap") }}'
+    checksum/worker-config-env: '{{ include "cos-common.componentChecksum" (dict "root" . "name" (printf "%s-env" .Values.worker.component) "values" .Values.worker "resource" "configmap") }}'
     checksum/common-secret: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "common" "values" .Values.common "resource" "secret") }}'
     checksum/common-secret-env: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "common-env" "values" .Values.common "resource" "secret") }}'
 
@@ -1537,6 +1537,12 @@ worker:
   tolerations: []
 
 
+# Optional: several worker groups. Each entry is merged over `worker:` above and
+# rendered as its own Deployment named <release>-osf-worker-<key>.
+# When empty, the single `worker:` Deployment is rendered as before.
+workers: {}
+
+
 # =============== TASK Component ===============
 task:
   enabled: false
@@ -1551,7 +1557,7 @@ task:
     tag: "{{ .Values.image.tag }}"
     pullPolicy: "{{ .Values.image.pullPolicy }}"
 
-  containerName: "{{ .Values.task.component }}"
+  containerName: task
 
   concurrency: 2
   logLevel: INFO
@@ -1598,7 +1604,7 @@ task:
     - configMapRef:
         name: '{{ include "cos-common.fullname" (dict "root" . "name" "common" "values" .Values.common) | trim }}-env'
     - configMapRef:
-        name: '{{ include "cos-common.fullname" (dict "root" . "name" "task" "values" .Values.task) | trim }}-env'
+        name: '{{ include "cos-common.fullname" (dict "root" . "name" .Values.task.component "values" .Values.task) | trim }}-env'
     - secretRef:
         name: '{{ include "cos-common.fullname" (dict "root" . "name" "common" "values" .Values.common) | trim }}-env'
 
@@ -1689,7 +1695,7 @@ task:
   podAnnotations:
     checksum/common-config: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "common" "values" .Values.common "resource" "configmap") }}'
     checksum/common-config-env: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "common-env" "values" .Values.common "resource" "configmap") }}'
-    checksum/task-config-env: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "task-env" "values" .Values.task "resource" "configmap") }}'
+    checksum/task-config-env: '{{ include "cos-common.componentChecksum" (dict "root" . "name" (printf "%s-env" .Values.task.component) "values" .Values.task "resource" "configmap") }}'
     checksum/common-secret: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "common" "values" .Values.common "resource" "secret") }}'
     checksum/common-secret-env: '{{ include "cos-common.componentChecksum" (dict "root" . "name" "common-env" "values" .Values.common "resource" "secret") }}'
 
@@ -1728,6 +1734,12 @@ task:
   nodeSelector: {}
 
   tolerations: []
+
+
+# Optional: several task groups. Each entry is merged over `task:` above and
+# rendered as its own StatefulSet named <release>-osf-task-<key>.
+# When empty, the single `task:` StatefulSet is rendered as before.
+tasks: {}
 
 
 # =============== BEAT Component ===============

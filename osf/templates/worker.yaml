@@ -1,4 +1,18 @@
+{{- /* Legacy: one worker Deployment, used when .Values.workers is empty. */}}
+{{- if not .Values.workers }}
 {{- include "cos-common.deployment" (dict "root" . "name" "worker" "values" .Values.worker) }}
 {{- include "cos-common.configmap"  (dict "root" . "name" "worker" "values" .Values.worker) }}
 {{- include "cos-common.hpa"        (dict "root" . "name" "worker" "values" .Values.worker) }}
 {{- include "cos-common.pdb"        (dict "root" . "name" "worker" "values" .Values.worker) }}
+{{- end }}
+{{- /* New: one Deployment/HPA/PDB/ConfigMap per entry in .Values.workers, each = .Values.worker defaults + overrides. */}}
+{{- range $key, $override := .Values.workers }}
+{{- $name := printf "worker-%s" $key }}
+{{- $vals := mergeOverwrite (deepCopy $.Values.worker) (deepCopy $override) (dict "component" $name) }}
+{{- $values := mergeOverwrite (deepCopy $.Values) (dict "worker" $vals) }}
+{{- $root := dict "Values" $values "Release" $.Release "Chart" $.Chart "Capabilities" $.Capabilities "Template" $.Template "Files" $.Files }}
+{{- include "cos-common.deployment" (dict "root" $root "name" $name "values" $vals) }}
+{{- include "cos-common.configmap"  (dict "root" $root "name" $name "values" $vals) }}
+{{- include "cos-common.hpa"        (dict "root" $root "name" $name "values" $vals) }}
+{{- include "cos-common.pdb"        (dict "root" $root "name" $name "values" $vals) }}
+{{- end }}

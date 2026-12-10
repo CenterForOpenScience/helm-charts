@@ -1,5 +1,20 @@
+{{- /* Legacy: one task StatefulSet, used when .Values.tasks is empty. */}}
+{{- if not .Values.tasks }}
 {{- include "cos-common.statefulset" (dict "root" . "name" "task" "values" .Values.task) }}
 {{- include "cos-common.configmap"   (dict "root" . "name" "task" "values" .Values.task) }}
 {{- include "cos-common.hpa"         (dict "root" . "name" "task" "values" .Values.task) }}
 {{- include "cos-common.pdb"         (dict "root" . "name" "task" "values" .Values.task) }}
 {{- include "cos-common.pvc"         (dict "root" . "name" "task" "values" .Values.task) }}
+{{- end }}
+{{- /* New: one StatefulSet/HPA/PDB/ConfigMap per entry in .Values.tasks, each = .Values.task defaults + overrides. */}}
+{{- range $key, $override := .Values.tasks }}
+{{- $name := printf "task-%s" $key }}
+{{- $vals := mergeOverwrite (deepCopy $.Values.task) (deepCopy $override) (dict "component" $name) }}
+{{- $values := mergeOverwrite (deepCopy $.Values) (dict "task" $vals) }}
+{{- $root := dict "Values" $values "Release" $.Release "Chart" $.Chart "Capabilities" $.Capabilities "Template" $.Template "Files" $.Files }}
+{{- include "cos-common.statefulset" (dict "root" $root "name" $name "values" $vals) }}
+{{- include "cos-common.configmap"   (dict "root" $root "name" $name "values" $vals) }}
+{{- include "cos-common.hpa"         (dict "root" $root "name" $name "values" $vals) }}
+{{- include "cos-common.pdb"         (dict "root" $root "name" $name "values" $vals) }}
+{{- include "cos-common.pvc"         (dict "root" $root "name" $name "values" $vals) }}
+{{- end }}
